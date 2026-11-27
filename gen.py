@@ -50,7 +50,7 @@ STRIP = [
 ]
 
 UTC_STRIP = [
-    ("06:00", "Kyiv mall hit"),
+    ("06:00", "Kyiv 87 down"),
     ("07:45", "Bangkok blast"),
     ("07:50", "Norse halts"),
     ("08:00", "Markets open"),
@@ -118,7 +118,7 @@ CARDS = [
     dict(n=11, region="Europe", badge="C", lon=37.62, lat=55.76,
          scene="coins", head="Russia Approves Record Military Budget",
          deck="Post-Soviet record defence spending approved.",
-         src="10things.news"),
+         src="Reuters"),
     dict(n=12, region="Europe", badge="C", lon=10.75, lat=59.91,
          scene="plane", head="Norse Atlantic Halts All Flights",
          deck="Airline suspends operations, warns of bankruptcy.",
@@ -232,6 +232,7 @@ BANNED = [
     "UK air bases drone alert", "Estonia border",
     "Brazil ambassador Argentina", "Canary Islands record",
     "DART crater", "S\u00e1nchez calls vote", "after S\u00e1nchez calls vote",
+    "10things.news",  # not a real outlet; never a source (r1 fix)
 ]
 
 ALL_STORIES = HEROES + CARDS + ALSO
@@ -724,6 +725,14 @@ def render():
                   "25 Nov ALSO item lacks [CL] tag: %r" % a["text"])
     nums = sorted(s["n"] for s in ALL_STORIES)
     check(nums == list(range(1, 39)), "story numbers not 1..38")
+    # ---- r1 fixes: UTC 06:00 is the "87 down" report anchor (08:00 Kyiv),
+    # not the Desnianskyi mall hit (~20:48 UTC); no 10things source.
+    utc_text = " ".join(t + " " + lab for t, lab in UTC_STRIP)
+    check("06:00 Kyiv 87 down" in utc_text, "UTC 06:00 label wrong")
+    check("mall hit" not in utc_text,
+          "UTC still ties the mall hit to 06:00")
+    check("10things" not in " ".join(c["src"] for c in CARDS),
+          "card source still 10things")
 
     img = Image.new("RGB", (W, H), CREAM)
     d = ImageDraw.Draw(img)
@@ -764,27 +773,33 @@ def render():
             d.line([cx, y_strip + 2, cx, y_strip + 44], fill=(200, 192, 170),
                    width=1)
 
-    # ---- region bar, computed from the stories
-    y_reg = 148
+    # ---- region bar, computed from the stories. Every segment gets a
+    # two-line label (abbrev + count) inside the bar, so even the four
+    # 1-story segments (LAT AM / AFRICA / E ASIA / OCEANIA) are readable
+    # instead of a bare "1" with no label.
+    y_reg = 144
+    bar_h = 28
     order = ["North America", "Latin America", "Europe", "Middle East",
              "Africa", "East Asia", "South Asia", "Southeast Asia",
              "Oceania", "Global"]
-    f_reg = font(SANS_B, 9)
+    f_reg1 = font(SANS_B, 6)
+    f_reg2 = font(SANS_B, 9)
     rx = MX
     for reg in order:
         wseg = CW * counts[reg] / 38.0
-        d.rectangle([rx, y_reg, rx + wseg - 1, y_reg + 17],
+        d.rectangle([rx, y_reg, rx + wseg - 1, y_reg + bar_h],
                     fill=REGION_COLORS[reg])
-        label = (REGION_SHORT[reg] + " " + str(counts[reg])
-                 if wseg >= 50 else str(counts[reg]))
-        lw = d.textlength(label, font=f_reg)
-        if wseg >= 50 or lw <= wseg - 4:
-            put_text(d, (rx + (wseg - lw) / 2, y_reg + 4), label, f_reg,
+        for lab, fnt, ly in ((REGION_SHORT[reg], f_reg1, y_reg + 3),
+                             (str(counts[reg]), f_reg2, y_reg + 15)):
+            lw = d.textlength(lab, font=fnt)
+            check(lw <= wseg + 10,
+                  "region label too wide for segment: %r" % lab)
+            put_text(d, (rx + (wseg - lw) / 2, ly), lab, fnt,
                      (255, 255, 255))
         rx += wseg
 
     # ---- THE DAY IN UTC
-    y_utc = 168
+    y_utc = 176
     f_utc = font(SANS, 10)
     f_utcb = font(SANS_B, 10)
     x = MX
@@ -1003,9 +1018,11 @@ def render():
     check(y_foot > dc_box[3] + 2, "footer touches DATE CHECK box")
     f_foot = font(SANS, 10)
     foot = ("Sources: Reuters \u00b7 AP \u00b7 AFP \u00b7 UKMTO \u00b7 ONS \u00b7 "
-            "KCNA \u00b7 Civitas Times \u00b7 10things.news  \u2014  Compiled "
-            "27 Nov 2026 \u00b7 All stories 26 Nov unless marked \u00b7 "
+            "KCNA \u00b7 Civitas Times  \u2014  Compiled "
+            "26 Nov 2026 \u00b7 All stories 26 Nov unless marked \u00b7 "
             "make.fun/news-image-20261126")
+    check("10things" not in foot, "footer still cites 10things")
+    check("Compiled 26 Nov 2026" in foot, "footer compiled date wrong")
     fw = d.textlength(foot, font=f_foot)
     check(fw <= CW, "footer too wide")
     put_text(d, ((W - fw) / 2, y_foot), foot, f_foot, MUTED)

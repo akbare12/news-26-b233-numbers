@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """Entry point for the make.fun news-image-20261126 bounty (trial b233).
 
+Revision r1 (28 Nov): no logic change — the image fixes (UTC label,
+card 11 source, region-bar labels, footer date) live in gen.py; this
+file still only copies the committed entry.png to MAKEFUN_OUTPUT_DIR.
+
 The page itself is rendered at build time by gen.py (Pillow) into
 entry.png, which is committed in this repository. This file is the
 runtime entry point and is deliberately standard-library only: the

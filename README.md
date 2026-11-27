@@ -50,12 +50,17 @@ python3 main.py       # copies entry.png to ./out/entry.png
 
 ## Sources
 
-Reuters, AP, AFP, UKMTO, ONS, KCNA, Civitas Times, 10things.news.
-All stories are from 26 November 2026 unless marked with a date
-(25 Nov items in ALSO are labelled "[CL] · 25 Nov"). Timeline times
-are single verified UTC times (Kyiv 06:00, Bangkok blast 07:45,
+Reuters, AP, AFP, UKMTO, ONS, KCNA, Civitas Times. All stories are
+from 26 November 2026 unless marked with a date (25 Nov items in
+ALSO are labelled "[CL] · 25 Nov"). Timeline times are single
+verified UTC times (Kyiv 87 down 06:00, Bangkok blast 07:45,
 Norse 07:50, markets open 08:00, ONS 09:30, UKMTO 223-26 12:01,
 Gukesh 14:00, NYC wind 15:00).
 
 Built for trial account b233 (handle cobaltjay) for the
 news-image-20261126 bounty; entry anchor round 34335727.
+
+Revision r1 (28 Nov): UTC 06:00 relabelled "Kyiv 87 down" (the mall
+hit was ~20:48 UTC); card 11 source corrected to Reuters; every
+region-bar segment now carries a two-line abbrev + count label;
+footer compiled date corrected to 26 Nov 2026.
